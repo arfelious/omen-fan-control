@@ -298,6 +298,7 @@ enum hp_thermal_profile {
 #define HP_KBD_MAX_ZONES 4
 #define HP_KBD_NUM_CHANNELS 3
 #define HP_KBD_EVENT_BRIGHTNESS_OFF 0x0
+#define HP_KBD_EVENT_BRIGHTNESS_ON 0x1
 #define HP_KBD_EVENT_BRIGHTNESS_RESTORE 0x2
 
 enum hp_keyboard_type {
@@ -1716,6 +1717,14 @@ static void hp_wmi_notify(union acpi_object *obj, void *context)
 	case HPWMI_PROXIMITY_SENSOR:
 		break;
 	case HPWMI_BACKLIT_KB_BRIGHTNESS:
+		/*
+		 * Only handle actual backlight events (0x0, 0x1, and 0x2).
+		 * Other event_data values (like keyboard scan codes, e.g. 0x20 for 'd')
+		 * should not be treated as brightness control commands.
+		 */
+		if (event_data != HP_KBD_EVENT_BRIGHTNESS_OFF && event_data != HP_KBD_EVENT_BRIGHTNESS_ON &&
+		    event_data != HP_KBD_EVENT_BRIGHTNESS_RESTORE)
+			break;
 		hp_kbd_brightness_set_by_hwd(event_data);
 		break;
 	case HPWMI_PEAKSHIFT_PERIOD:
@@ -2931,6 +2940,7 @@ static void hp_kbd_brightness_set_by_hwd(u32 event_data)
 		priv = &hp_multicolor_leds.priv[zone];
 
 		switch (event_data) {
+		case HP_KBD_EVENT_BRIGHTNESS_ON:
 		case HP_KBD_EVENT_BRIGHTNESS_RESTORE:
 			brightness = priv->last_brightness ?: LED_FULL;
 			break;
@@ -2947,7 +2957,7 @@ static void hp_kbd_brightness_set_by_hwd(u32 event_data)
 		led_classdev_notify_brightness_hw_changed(led_cdev, brightness);
 	}
 
-	if (event_data == HP_KBD_EVENT_BRIGHTNESS_RESTORE)
+	if (event_data == HP_KBD_EVENT_BRIGHTNESS_ON || event_data == HP_KBD_EVENT_BRIGHTNESS_RESTORE)
 		hp_kbd_backlight_restore_rgb_colors(-1);
 }
 
@@ -3093,6 +3103,10 @@ static inline int hp_kbd_rgb_setup(void)
 }
 
 static inline void hp_kbd_backlight_resume(void)
+{
+}
+
+static inline void hp_kbd_brightness_set_by_hwd(u32 event_data)
 {
 }
 
@@ -3245,7 +3259,7 @@ static int __init hp_wmi_lightbar_setup(struct platform_device *device)
 	int zone, ret;
 
 	if (!hp_wmi_lightbar_is_supported()) {
-		dev_info(dev, "Lightbar not supported by hardware or query failed\n");
+		dev_dbg(dev, "Lightbar not supported by hardware\n");
 		hp_lightbar_supported = false;
 		return -ENODEV;
 	}

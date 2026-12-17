@@ -18,7 +18,7 @@ This patch applies across Linux 5.15+ (including Ubuntu 22.04 LTS), all 6.x rele
 This program also includes a modification that sets the max speed according to calibration if the query to get the Max RPM fails for your device.
 
 ## Tested Hardware
-* **Models:** HP OMEN MAX 16-ah0xxxnt (8D41), HP OMEN Transcend 16-u1xxx (8C4D), HP OMEN Transcend 16-u0xxx (8BB3), OMEN by HP Gaming Laptop 16-xf0xxx (8BCA), HP Victus 16 s1xxx (8C9C), HP Omen 15 ek1xxx (88C8), HP Omen 16-ap0000 (8E35), HP Victus 15-fb2xxx (8C2F), HP Omen 17 17z-db100 (8E10), HP OMEN Gaming Laptop 16-ap0xxx (8D24)
+* **Models:** HP OMEN MAX 16-ah0xxxnt (8D41), HP OMEN Transcend 16-u1xxx (8C4D), HP OMEN Transcend 16-u0xxx (8BB3), OMEN by HP Gaming Laptop 16-xf0xxx (8BCA), HP Victus 16 s1xxx (8C9C), HP Omen 15 ek1xxx (88C8), HP Omen 16-ap0000 (8E35), HP Victus 15-fb2xxx (8C2F), HP Omen 17 17z-db100 (8E10), HP OMEN Gaming Laptop 16-ap0xxx (8D24), HP Omen 17 Gaming Laptop 17-db1xxx (8E0F)
 
 * **OS:** Arch Linux 6.18, 6.19, 7.0, 7.1, 7.2; Ubuntu 24.04 (HWE 7.0), Fedora Linux 44 (7.3)
 
@@ -274,6 +274,12 @@ This utility is part of an ongoing effort to bring more **OMEN Gaming Hub** feat
 
 [Omen RGB Linux](https://github.com/arfelious/omen-rgb-linux): RGB lighting controller that supports 4-zone, single-zone and per-key keyboards with GUI and SDK for OMEN/Victus laptops on Linux.
 
+## Troubleshooting
+
+- **CLI/GUI `"bad interpreter"` or service `203/EXEC` after a distro/Python upgrade (e.g. Fedora 44 → 45):** Run `pipx reinstall omen-fan-control` (or `uv tool install --reinstall git+https://github.com/arfelious/omen-fan-control.git`). Configs and the DKMS driver are untouched, no reboot or `install-patch` needed.
+
+See [TROUBLESHOOTING.md](TROUBLESHOOTING.md) for full details, verification steps, and kernel header/kbuild fixes.
+
 ## Uninstallation
 
 1. **Remove Service:**
@@ -317,6 +323,6 @@ Modifying kernel drivers and manipulating thermal control systems can potentiall
 - https://git.kernel.org/pub/scm/linux/kernel/git/pdx86/platform-drivers-x86.git/commit/?h=for-next&id=46be1453e6e61884b4840a768d1e8ffaf01a4c1c
 
 **RGB Support for 4-zone and single-zone keyboards:**
-- https://lore.kernel.org/all/B3i0fyryR3yLLMsNVCrg3Q@aquinas.su/
+- https://lore.kernel.org/all/0Ja9VPr1QTSihXZrbKAgzg@aquinas.su/
 
 </details>

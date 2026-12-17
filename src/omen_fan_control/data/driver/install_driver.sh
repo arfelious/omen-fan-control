@@ -63,9 +63,21 @@ check_build_env() {
         exit 1
     fi
 
-    if [ ! -f "${real_dir}/scripts/basic/Makefile" ] && [ ! -f "${build_dir}/scripts/basic/Makefile" ]; then
+    if [ ! -f "${real_dir}/Makefile" ] && [ ! -f "${build_dir}/Makefile" ]; then
         echo ""
-        echo "ERROR: scripts/basic/Makefile not found."
+        echo "ERROR: ${real_dir}/Makefile not found."
+        echo ""
+        echo "  Your kernel headers appear to be incomplete."
+        echo ""
+        echo "  Reinstall your kernel headers/build package."
+        echo ""
+        exit 1
+    fi
+
+    if [ ! -f "${real_dir}/scripts/basic/Makefile" ] && [ ! -f "${build_dir}/scripts/basic/Makefile" ] &&
+       [ ! -f "${real_dir}/scripts/basic/fixdep" ] && [ ! -f "${build_dir}/scripts/basic/fixdep" ]; then
+        echo ""
+        echo "ERROR: kbuild scripts (scripts/basic/Makefile or scripts/basic/fixdep) not found."
         echo ""
         echo "  Your kernel build environment is missing kbuild scripts."
 
